@@ -150,14 +150,12 @@ tr.is-now td{background:var(--accent-soft)}
 .dateRow.next{background:var(--accent-soft);margin:0 -10px;padding:10px;border-radius:8px;border-top-color:transparent}
 .dateRow .k{font-size:12px}
 
-/* applications */
+/* forms */
 form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
 form.add label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:600}
 input[type=text],input[type=url],input[type=date],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0;color:var(--ink)}
 textarea{min-height:64px;resize:vertical}
 .applist td .co{font-weight:600}
-.applist select{padding:5px 6px;font-size:13px;width:auto}
-.tier{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .del{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline}
 .del.armed{color:var(--bad);font-weight:600}
 
@@ -191,24 +189,12 @@ textarea{min-height:64px;resize:vertical}
 .delta.up{color:var(--won)} .delta.down{color:var(--bad)} .delta.same{color:var(--muted)}
 .verdict{border-radius:var(--r);padding:12px 14px;font-weight:600}
 .verdict.up{background:var(--won-soft);color:var(--won)} .verdict.down{background:var(--bad-soft);color:var(--bad)} .verdict.same{background:var(--heat0);color:var(--ink)}
-/* pipeline board */
-.board{display:grid;grid-template-columns:repeat(5,minmax(170px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
-.col{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:140px;min-width:0}
-.col.over{outline:2px dashed var(--accent)}
-.col h3{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;gap:6px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:13.5px;display:flex;flex-direction:column;gap:4px;cursor:grab;overflow-wrap:anywhere}
-.card .mv{display:flex;justify-content:space-between;gap:6px}
-.card .mv button{background:none;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:12px}
-.card .mv button:disabled{visibility:hidden}
 .promise{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding-bottom:14px;border-bottom:1px solid color-mix(in srgb,var(--now-sub) 35%,transparent)}
 .promise input{flex:1;min-width:200px;background:transparent;border:1px solid var(--now-sub);color:var(--now-ink);border-radius:8px;padding:9px 10px}
 .promise input::placeholder{color:var(--now-sub);opacity:.8}
 .promise .promise-text{font-size:16px}
 .now .btn.small{background:var(--now-btn);color:var(--now-btn-ink)}
 .now .btn.small.ghost{background:transparent;color:inherit}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{background:none;border:0;padding:6px 12px;font-size:13px;font-weight:600;color:var(--muted)}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .signin{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:30;padding:max(16px,env(safe-area-inset-left,0px))}
 .signin .box{max-width:420px;display:flex;flex-direction:column;gap:14px;text-align:center;align-items:center}
@@ -230,7 +216,7 @@ textarea{min-height:64px;resize:vertical}
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="eyebrow">Padmanaban's daily check-in</div>
+      <div class="eyebrow">Daily check-in</div>
       <h1>Study Scheduler</h1>
       <div class="date" id="today-date"></div>
     </div>
@@ -248,7 +234,6 @@ textarea{min-height:64px;resize:vertical}
     <button class="tab" role="tab" data-tab="roadmap" id="tab-roadmap">Roadmap</button>
     <button class="tab" role="tab" data-tab="deck" id="tab-deck">DSA revision</button>
     <button class="tab" role="tab" data-tab="schedule" id="tab-schedule">Schedule and dates</button>
-    <button class="tab" role="tab" data-tab="apps" id="tab-apps">Applications</button>
     <button class="tab" role="tab" data-tab="aws" id="tab-aws">AWS exams</button>
     <button class="tab" role="tab" data-tab="report" id="tab-report">Weekly report</button>
     <button class="tab" role="tab" data-tab="badges" id="tab-badges">Badges</button>
@@ -265,7 +250,7 @@ textarea{min-height:64px;resize:vertical}
 </div>
 <div class="signin" id="gate" hidden><div class="box">
   <h1>Study Scheduler</h1>
-  <p class="muted" id="gate-msg">Sign in to load your streaks, applications and progress.</p>
+  <p class="muted" id="gate-msg">Sign in to load your streaks and progress.</p>
   <button class="btn big" id="signin">Sign in with Google</button>
 </div></div>
 
@@ -369,18 +354,16 @@ function blocksFor(k){
   const dow = parseKey(k).getDay(); const aws = k <= AWS_EXAM;
   if (dow === 0) return [
     {key:"dsa", label:"LeetCode weekly contest", start:"08:00", end:"09:30"},
-    {key:"apps", label:"5 applications", start:"16:00", end:"17:00"},
     {key:"review", label:"Weekly review", start:"17:00", end:"17:30"},
   ];
   if (dow === 6) return [
     ...(aws ? [{key:"aws", label:"AWS hands-on labs", start:"09:00", end:"11:00"},
                {key:"project", label:"Project deep work", start:"11:00", end:"13:00"}]
             : [{key:"project", label:"Project deep work", start:"09:00", end:"13:00"}]),
-    {key:"apps", label:"5 applications + 2 problems", start:"15:00", end:"17:00"},
+    {key:"dsa", label:"2 DSA problems", start:"15:00", end:"17:00"},
   ];
   return [
     {key:"dsa", label:"DSA: solve by hand", start:"06:30", end:"07:30"},
-    {key:"apps", label:"5 tailored applications", start:"17:30", end:"18:30"},
     ...(aws ? [{key:"aws", label:"AWS study", start:"20:00", end:"21:00"},
                {key:"project", label:"Project: this week's checklist", start:"21:00", end:"22:00"}]
             : [{key:"project", label:"Project: this week's checklist", start:"20:00", end:"22:00"}]),
@@ -388,7 +371,6 @@ function blocksFor(k){
 }
 const WHY = {
   dsa:"The coding round decides whether anyone reads your projects. One problem, by hand, no peeking for 30 minutes.",
-  apps:"Five today. Tailor three keywords from the posting and use the right resume (SDE or AIML).",
   aws:"One focused hour. Do the lab, don't just watch the video.",
   project:"Write it first, let AI review second. Never keep a line you can't explain.",
   review:"Tick the week's boxes, check the gate, plan next week. 30 minutes.",
@@ -398,7 +380,6 @@ function requirements(k){
   const dow = parseKey(k).getDay(); const keys = new Set(blocksFor(k).map(b=>b.key));
   const out = [];
   if (keys.has("dsa") || dow===6) out.push({key:"dsa", label: dow===0 ? "Contest or 1 problem" : "DSA problems", target: dow===6 ? 2 : 1, kind:"count"});
-  out.push({key:"apps", label:"Applications", target:5, kind:"apps"});
   if (keys.has("aws")) out.push({key:"aws", label:"AWS study hour", kind:"toggle"});
   if (keys.has("project")) out.push({key:"project", label:"Project block", kind:"toggle"});
   if (keys.has("review")) out.push({key:"review", label:"Weekly review", kind:"toggle"});
@@ -406,10 +387,10 @@ function requirements(k){
 }
 
 /* ---------- state + storage ---------- */
-const S = { days:{}, tasks:{}, apps:{}, aws:[], jobs:{}, jobstate:{}, revs:[] };
+const S = { days:{}, tasks:{}, aws:[], revs:[] };
 let db = null, live = false, loaded = false;
 const LKEY = "comeback-hq-local";
-function loadLocal(){ try { const j = JSON.parse(localStorage.getItem(LKEY)||"null"); if (j) Object.assign(S, j); } catch(e){} S.aws = S.aws || []; S.revs = S.revs || []; S.jobs = S.jobs || {}; S.jobstate = S.jobstate || {}; }
+function loadLocal(){ try { const j = JSON.parse(localStorage.getItem(LKEY)||"null"); if (j) Object.assign(S, j); } catch(e){} S.aws = S.aws || []; S.revs = S.revs || []; delete S.apps; delete S.jobs; delete S.jobstate; }
 function saveLocal(){ try { localStorage.setItem(LKEY, JSON.stringify(S)); } catch(e){} }
 
 const clone = o => JSON.parse(JSON.stringify(o||{}));
@@ -421,10 +402,6 @@ function saveDay(k, d){
 function saveTasks(){
   render();
   if (live) db.doc("meta/tasks").set({done:S.tasks}).catch(()=>toast("Could not save that tick.")); else saveLocal();
-}
-function saveApps(month){
-  render();
-  if (live) db.doc("apps/"+month).set({entries:S.apps[month]||[]}).catch(()=>toast("Could not save the application.")); else saveLocal();
 }
 function saveAws(){
   render();
@@ -453,17 +430,11 @@ function revPlan(r){
 /* "https://leetcode.com/problems/two-sum/" -> "Two Sum" */
 const nameFromUrl = u => { const m = u.match(/\/problems\/([^/?#]+)/); return m ? m[1].split("-").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ") : u; };
 const revName = r => r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.name)}</a>` : esc(r.name);
-function setStatus(id, status){
-  for (const m in S.apps){ if ((S.apps[m]||[]).some(a=>a.id===id)){ S.apps[m] = S.apps[m].map(x=>x.id===id?{...x,status}:x); saveApps(m); toast(`Moved to ${status}.`); return; } }
-}
-function allApps(){ return Object.values(S.apps).flat().sort((a,b)=> (b.date||"").localeCompare(a.date||"") || (b.created||0)-(a.created||0)); }
-const appsOn = k => allApps().filter(a=>a.date===k).length;
 
 /* ---------- scoring ---------- */
 function progressOf(k){
   const d = dayOf(k); const req = requirements(k);
   const parts = req.map(r => r.kind==="count" ? Math.min(1,(d.dsa||0)/r.target)
-                         : r.kind==="apps" ? Math.min(1, appsOn(k)/r.target)
                          : (d.done&&d.done[r.key]) ? 1 : 0);
   const sum = parts.reduce((a,b)=>a+b,0);
   return { ratio: req.length ? sum/req.length : 0, won: parts.every(p=>p>=1), any: sum>0 || (d.focus||0)>0 };
@@ -492,7 +463,7 @@ function freezeInfo(){
 /* ---------- XP, levels, badges ---------- */
 const sumDays = f => Object.values(S.days).reduce((a,d)=>a+(d[f]||0),0);
 function xp(){
-  return allApps().length*5 + sumDays("dsa")*10 + sumDays("focus") + Object.keys(S.tasks).length*25 + wonDays()*20 + S.aws.length*15;
+  return sumDays("dsa")*10 + sumDays("focus") + Object.keys(S.tasks).length*25 + wonDays()*20 + S.aws.length*15;
 }
 const LEVEL_NAMES = ["Starter","Grinder","Builder","Shipper","Engineer","Architect","Contender","Offer-ready"];
 function levelOf(x){
@@ -501,15 +472,12 @@ function levelOf(x){
   return { lvl, into: x-acc, need, name: LEVEL_NAMES[Math.min(lvl-1, LEVEL_NAMES.length-1)] };
 }
 function badgeList(){
-  const apps = allApps(), solved = sumDays("dsa"), focusH = sumDays("focus")/60, best = bestStreak(), ex = S.aws;
+  const solved = sumDays("dsa"), focusH = sumDays("focus")/60, best = bestStreak(), ex = S.aws;
   const phaseDone = id => TASKS.filter(x=>x.phase===id).every(x=>S.tasks[x.id]);
   return [
     ["First day won","Win one full day", wonDays()>=1],
     ["One week strong","Reach a 7-day streak", best>=7],
     ["Unbreakable","Reach a 30-day streak", best>=30],
-    ["Shots fired","Log 10 applications", apps.length>=10],
-    ["Volume","Log 50 applications", apps.length>=50],
-    ["Relentless","Log 150 applications", apps.length>=150],
     ["Warmed up","Solve 25 problems by hand", solved>=25],
     ["Pattern spotter","Solve 100 problems", solved>=100],
     ["Interview-ready","Solve 300 problems", solved>=300],
@@ -522,8 +490,6 @@ function badgeList(){
     ["Certified track","Finish the AWS track", phaseDone("aws")],
     ["Scale survivor","Finish the flash-sale system", phaseDone("p2")],
     ["Model in prod","Finish the ML layer", phaseDone("p3")],
-    ["Foot in the door","Reach an interview", apps.some(a=>a.status==="Interview"||a.status==="Offer")],
-    ["Offer!","Get an offer", apps.some(a=>a.status==="Offer")],
   ].map(([name,how,got])=>({id:name, name, how, got}));
 }
 function checkBadges(){
@@ -562,7 +528,6 @@ function renderHeader(){
 function isDone(k, key){
   const d = dayOf(k);
   if (key==="dsa") { const r = requirements(k).find(r=>r.key==="dsa"); return (d.dsa||0) >= (r?r.target:1); }
-  if (key==="apps") return appsOn(k) >= 5;
   return !!(d.done && d.done[key]);
 }
 /* Missed-block rescue: a moved block keeps its key but gets a new time (max 60 min). */
@@ -643,12 +608,6 @@ function renderChecklist(){
         <div><div class="label">${esc(r.label)}</div><div class="sub">Target ${r.target}. Solved by hand counts; copied doesn't.</div></div>
         <div class="counter"><button data-dsa="-1" aria-label="One fewer">−</button><span class="mono">${n}/${r.target}</span><button data-dsa="1" aria-label="One more">+</button></div></div>`;
     }
-    if (r.kind==="apps") {
-      const n = appsOn(t); const done = n >= 5;
-      return `<div class="item ${done?"done":""}"><button class="tick" data-goto="apps" aria-label="Log an application">${TICK}</button>
-        <div><div class="label">${n} of 5 applications</div>${openJobs().length?`<div class="sub">${openJobs().length} new jobs waiting in Applications</div>`:""}<div class="bar"><i style="width:${Math.min(100,n*20)}%"></i></div></div>
-        <button class="btn small plain" data-goto="apps">Log one</button></div>`;
-    }
     const done = !!(d.done&&d.done[r.key]);
     return `<div class="item ${done?"done":""}"><button class="tick" data-toggle="${r.key}" aria-pressed="${done}" aria-label="Mark ${esc(r.label)} done">${TICK}</button>
       <div><div class="label">${esc(r.label)}</div><div class="sub">${esc(effBlocks(t).filter(b=>b.key===r.key).map(b=>fmt12(b.start)+" to "+fmt12(b.end)).join(", "))}</div></div>
@@ -687,8 +646,6 @@ function renderMomentum(){
     const p = progressOf(k); const fz = !p.won && dayOf(k).frozen; const lvl = p.won ? "l2" : fz ? "fz" : p.any ? "l1" : "";
     cells += `<span class="${lvl} ${k<PLAN_START?"pre":""} ${k===t?"today":""}" title="${fmtDate(k)}: ${p.won?"won":fz?"streak freeze":p.any?"partial":"nothing logged"}"></span>`;
   }
-  const apps = allApps(); const weekStart = addDays(t, -((d0.getDay()+6)%7));
-  const appsWeek = apps.filter(a => a.date >= weekStart && a.date <= t).length;
   const solved = Object.values(S.days).reduce((a,d)=>a+(d.dsa||0),0);
   const focus = Object.values(S.days).reduce((a,d)=>a+(d.focus||0),0);
   const done = Object.keys(S.tasks).length;
@@ -699,7 +656,7 @@ function renderMomentum(){
     <div class="heat" aria-label="Last 18 weeks">${cells}</div>
     <div class="legend"><span><i style="background:var(--heat0)"></i>nothing</span><span><i style="background:var(--heat1)"></i>partial</span><span><i style="background:var(--heat2)"></i>day won</span><span><i style="border:2px solid var(--heat2)"></i>freeze</span></div>
     <div class="stats">
-      <div class="stat"><b>${appsWeek}/35</b><span>applications this week</span></div>
+      <div class="stat"><b>${wonDays()}</b><span>days won</span></div>
       <div class="stat"><b>${solved}</b><span>problems solved</span></div>
       <div class="stat"><b>${Math.round(focus/60*10)/10}h</b><span>focused time</span></div>
       <div class="stat"><b>${done}/${TASKS.length}</b><span>roadmap tasks</span></div>
@@ -711,7 +668,10 @@ let tab = "roadmap";
 try { tab = localStorage.getItem("comeback-tab") || "roadmap"; } catch(e){}
 function renderTabs(){
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab===tab)));
-  const fn = {roadmap:renderRoadmap, deck:renderDeck, schedule:renderSchedule, apps:renderApps, aws:renderAws, report:renderReport, badges:renderBadges, notes:renderNotes}[tab] || renderRoadmap;
+  const fns = {roadmap:renderRoadmap, deck:renderDeck, schedule:renderSchedule, aws:renderAws, report:renderReport, badges:renderBadges, notes:renderNotes};
+  if (!fns[tab]) tab = "roadmap";
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab===tab)));
+  const fn = fns[tab];
   fn();
 }
 
@@ -760,86 +720,6 @@ function renderSchedule(){
   </div>`;
 }
 
-let armedDelete = null;
-function renderApps(){
-  const t = todayKey(); const apps = allApps(); const n = appsOn(t);
-  const counts = {}; apps.forEach(a => counts[a.status] = (counts[a.status]||0)+1);
-  const statuses = ["Applied","Referral asked","Interview","Offer","Rejected"];
-  $("#tabpanel").innerHTML = jobsHtml() + `
-  <div class="panel" style="margin-top:18px">
-    <div class="panel-head"><h2>Log an application</h2><span class="mono">${n}/5 today</span></div>
-    <form class="add" id="appform">
-      <label for="f-co">Company<input type="text" id="f-co" required placeholder="e.g. Atlassian"></label>
-      <label for="f-role">Role<input type="text" id="f-role" required placeholder="e.g. SDE Intern 2027"></label>
-      <label for="f-tier">Tier<select id="f-tier"><option>Dream</option><option selected>Target</option><option>Safety</option></select></label>
-      <label for="f-res">Resume used<select id="f-res"><option>SDE</option><option>AIML</option></select></label>
-      <label for="f-link">Link (optional)<input type="url" id="f-link" placeholder="https://"></label>
-      <label for="f-date">Date<input type="date" id="f-date" value="${t}"></label>
-      <button class="btn" type="submit">Add application</button>
-    </form>
-    <div class="panel-head"><div class="legend">${statuses.map(s=>`<span>${s}: <b class="mono">${counts[s]||0}</b></span>`).join("")}<span>Total: <b class="mono">${apps.length}</b></span></div>
-      <div class="seg" role="group" aria-label="View"><button data-view="board" aria-pressed="${appView==="board"}">Board</button><button data-view="list" aria-pressed="${appView!=="board"}">List</button></div></div>
-    ${appView==="board" ? boardHtml(apps, statuses) : `<div class="tbl-wrap"><table class="applist"><thead><tr><th>Date</th><th>Company and role</th><th>Status</th><th></th></tr></thead><tbody>
-      ${apps.length ? apps.map(a=>`<tr><td class="mono">${fmtDate(a.date)}</td>
-        <td><div class="co">${a.link?`<a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.company)}</a>`:esc(a.company)}</div><div>${esc(a.role)}</div><div class="tier">${esc(a.tier||"")}${a.resume?" · "+esc(a.resume)+" resume":""}${a.note?" · "+esc(a.note):""}</div></td>
-        <td><select data-status="${esc(a.id)}" aria-label="Status for ${esc(a.company)}">${statuses.map(s=>`<option ${a.status===s?"selected":""}>${s}</option>`).join("")}</select></td>
-        <td><button class="del ${armedDelete===a.id?"armed":""}" data-del="${esc(a.id)}">${armedDelete===a.id?"Tap again to delete":"Delete"}</button></td></tr>`).join("")
-      : `<tr><td colspan="4" class="muted">No applications logged yet. Add your first one above; it fills today's 5.</td></tr>`}
-    </tbody></table></div>`}
-  </div>`;
-}
-let appView = "board";
-try { appView = localStorage.getItem("comeback-appview") || "board"; } catch(e){}
-function boardHtml(apps, statuses){
-  return `<div class="board">${statuses.map((s,si)=>{ const col = apps.filter(a=>(a.status||"Applied")===s);
-    return `<div class="col" data-col="${s}"><h3><span>${s}</span><span class="mono muted">${col.length}</span></h3>
-      ${col.map(a=>`<div class="card" draggable="true" data-card="${esc(a.id)}">
-        <b>${a.link?`<a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.company)}</a>`:esc(a.company)}</b>
-        <span>${esc(a.role)}</span><span class="tier">${fmtDate(a.date)} · ${esc(a.tier||"")}</span>
-        <div class="mv"><button data-move="${esc(a.id)}" data-to="${statuses[si-1]||""}" ${si===0?"disabled":""} aria-label="Move back">←</button><button data-move="${esc(a.id)}" data-to="${statuses[si+1]||""}" ${si===statuses.length-1?"disabled":""} aria-label="Move forward">→</button></div>
-      </div>`).join("")}</div>`; }).join("")}</div>`;
-}
-/* Jobs found by the morning Job Watcher, waiting for a decision. */
-let showAllJobs = false;
-function openJobs(){
-  return Object.entries(S.jobs).flatMap(([day,list]) => (list||[]).map(j=>({...j, day})))
-    .filter((j, i, all) => !S.jobstate[j.id] && all.findIndex(x => x.id === j.id) === i)
-    .sort((a,b)=> (b.india?1:0)-(a.india?1:0) || b.day.localeCompare(a.day) || a.company.localeCompare(b.company));
-}
-function jobsHtml(){
-  const js = openJobs(); const ml = mailLine() ? `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${mailLine()}</div>` : "";
-  if (!js.length) return `<div class="panel"><div class="panel-head"><h2>New jobs</h2></div><p class="muted" style="margin:0">No new jobs waiting. The Job Watcher adds new ones every morning at 7:45 AM.</p>${ml}</div>`;
-  const shown = showAllJobs ? js : js.slice(0,8);
-  return `<div class="panel"><div class="panel-head"><h2>New jobs: apply to these</h2><span class="mono muted">${js.length} waiting</span></div>${ml}
-    <div class="items">${shown.map(j=>`<div class="item"><span class="pill ${j.india?"done":"soon"}" style="justify-self:start">${j.india?"India":esc(j.company.slice(0,4))}</span>
-      <div style="min-width:0"><div class="label"><a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a></div><div class="sub">${esc(j.company)} · ${esc(j.location)}${j.posted?" · "+esc(j.posted):""}</div></div>
-      <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn small" data-job-apply="${esc(j.id)}">I applied</button><button class="btn small plain" data-job-skip="${esc(j.id)}">Not for me</button></div></div>`).join("")}</div>
-    ${js.length>8?`<button class="btn small plain" data-jobs-all>${showAllJobs?"Show fewer":"Show all "+js.length}</button>`:""}</div>`;
-}
-/* New jobs: jobs.json is pushed to this site by the Job Watcher every morning. */
-let mailState = "idle";
-async function loadJobsFile(fromClick){
-  mailState = "loading"; if (tab==="apps") renderTabs();
-  try {
-    const r = await fetch("jobs.json?t=" + Date.now(), {cache:"no-store"});
-    if (!r.ok) throw new Error(String(r.status));
-    const j = await r.json();
-    S.jobs = (j && typeof j.days === "object") ? j.days : {};
-    mailState = "ok";
-  } catch(e){ mailState = "error"; }
-  render();
-  if (fromClick && mailState==="ok") toast("Job list is up to date.");
-}
-function mailLine(){
-  const btn = label => `<button class="btn small plain" data-loadmail>${label}</button>`;
-  return ({ idle:"", loading:`<span class="muted" style="font-size:13px">Loading jobs…</span>`,
-    ok: btn("Refresh jobs"), error:`<span class="muted" style="font-size:13px">Couldn't load the job list.</span>${btn("Try again")}` })[mailState] || "";
-}
-function saveJobState(){
-  render();
-  if (live) db.doc("meta/jobstate").set({done:S.jobstate}).catch(()=>toast("Could not save that.")); else saveLocal();
-}
-
 let awsArmed = null;
 function renderAws(){
   const t = todayKey(); const ex = [...S.aws].sort((a,b)=>a.date.localeCompare(b.date) || (a.created||0)-(b.created||0));
@@ -886,13 +766,12 @@ function weekStats(from, to){
   for (let k=from; k<=to && k<=today; k=addDays(k,1)){
     const req = requirements(k); const d = dayOf(k);
     planned += req.length;
-    done += req.filter(r => r.kind==="count" ? (d.dsa||0)>=r.target : r.kind==="apps" ? appsOn(k)>=r.target : !!(d.done&&d.done[r.key])).length;
+    done += req.filter(r => r.kind==="count" ? (d.dsa||0)>=r.target : !!(d.done&&d.done[r.key])).length;
     if (progressOf(k).won) won++;
     dsa += d.dsa||0; focus += d.focus||0;
     if (d.commitDone===true) kept++;
   }
-  const apps = allApps().filter(a=>a.date>=from && a.date<=to).length;
-  return { planned, done, won, dsa, kept, focus: Math.round(focus/6)/10, apps, rate: planned ? Math.round(done/planned*100) : 0 };
+  return { planned, done, won, dsa, kept, focus: Math.round(focus/6)/10, rate: planned ? Math.round(done/planned*100) : 0 };
 }
 function renderReport(){
   const t = todayKey(); const ws = addDays(t, -((parseKey(t).getDay()+6)%7)); const we = addDays(ws,6);
@@ -910,7 +789,6 @@ function renderReport(){
     <div class="report">
       ${row("blocks done (%)", cur.rate, prev.rate, "%")}
       ${row("days won", cur.won, prev.won)}
-      ${row("applications (goal 35)", cur.apps, prev.apps)}
       ${row("problems solved", cur.dsa, prev.dsa)}
       ${row("focused hours", cur.focus, prev.focus, "h")}
       ${row("promises kept", cur.kept, prev.kept)}
@@ -926,7 +804,7 @@ function renderBadges(){
   <div class="panel">
     <div class="panel-head"><h2>Level ${L.lvl} · ${L.name}</h2><span class="mono">${got}/${bs.length} badges</span></div>
     <div class="level"><div class="bar"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div><span class="mono muted" style="font-size:12.5px">${L.need-L.into} XP to level ${L.lvl+1}</span></div>
-    <p class="muted" style="font-size:13px;margin:0">XP: problem 10 · application 5 · focused minute 1 · roadmap task 25 · day won 20 · practice exam 15</p>
+    <p class="muted" style="font-size:13px;margin:0">XP: problem 10 · focused minute 1 · roadmap task 25 · day won 20 · practice exam 15</p>
     <div class="badges">${bs.map(b=>`<div class="badge ${b.got?"got":"locked"}"><div class="medal" aria-hidden="true">${esc(b.name.replace(/[^A-Za-z0-9]/g,"").slice(0,2).toUpperCase())}</div><b>${esc(b.name)}</b><span>${b.got?"Unlocked":esc(b.how)}</span></div>`).join("")}</div>
   </div>`;
 }
@@ -978,7 +856,7 @@ function render(){
 const FKEY = "comeback-focus";
 let F = null, fTimer = null;
 try { F = JSON.parse(localStorage.getItem(FKEY)||"null"); } catch(e){}
-const labelFor = key => (blocksFor(todayKey()).find(b=>b.key===key)||{}).label || ({dsa:"DSA",apps:"Applications",aws:"AWS study",project:"Project",review:"Weekly review"}[key]);
+const labelFor = key => (blocksFor(todayKey()).find(b=>b.key===key)||{}).label || ({dsa:"DSA",aws:"AWS study",project:"Project",review:"Weekly review"}[key]);
 function startFocus(key, min){
   F = {key, min:Number(min), endsAt: Date.now()+min*60000, pausedLeft:null, day: todayKey()};
   try{ localStorage.setItem(FKEY, JSON.stringify(F)); }catch(e){}
@@ -1016,7 +894,6 @@ function finishFocus(){
   F = null; try{ localStorage.removeItem(FKEY); }catch(e){}
   document.title = "Study Scheduler";
   const act = key==="dsa" ? `<button class="btn big" id="f-dsa">I solved one: +1 problem</button>`
-            : key==="apps" ? `<button class="btn big" id="f-apps">Log my applications</button>`
             : `<button class="btn big" id="f-mark" data-key="${key}">Mark ${esc(labelFor(key))} done</button>`;
   $("#focus").innerHTML = `<div class="task-name">Block finished</div><div class="rule">That counted. Log what you did while it's fresh.</div>
     <div class="row">${act}<button class="btn ghost" id="f-close">Close</button></div>`;
@@ -1034,8 +911,6 @@ document.addEventListener("click", e => {
   if (b.dataset.freeze){ const d = clone(dayOf(b.dataset.freeze)); d.frozen = true; saveDay(b.dataset.freeze, d); toast("Streak saved with a freeze."); return; }
   if (b.dataset.rescue){ const d = clone(dayOf(t)); d.rescue = {...(d.rescue||{}), [b.dataset.rescue]: b.dataset.at}; saveDay(t,d); toast(`Moved to ${fmt12(b.dataset.at)}. Show up for it.`); return; }
   if (b.dataset.commit){ const d = clone(dayOf(t)); d.commitDone = b.dataset.commit==="yes"; saveDay(t,d); toast(d.commitDone ? "Promise kept." : "Logged. Make tomorrow's promise smaller."); return; }
-  if (b.dataset.view){ appView = b.dataset.view; try{localStorage.setItem("comeback-appview",appView);}catch(e){} renderApps(); return; }
-  if (b.dataset.move){ if (b.dataset.to) setStatus(b.dataset.move, b.dataset.to); return; }
   if (b.dataset.revOk){ reviewRev(b.dataset.revOk, true); const r = S.revs.find(x=>x.id===b.dataset.revOk);
     toast(r && !r.next ? "Mastered. It's off the deck." : `Nice. Next revision on ${fmtDate(r.next)}.`); return; }
   if (b.dataset.revMiss){ reviewRev(b.dataset.revMiss, false); toast(`Back to the start: revise it again on ${fmtDate(addDays(t, REV_GAPS[0]))}.`); return; }
@@ -1047,41 +922,21 @@ document.addEventListener("click", e => {
     if (awsArmed !== b.dataset.awsDel){ awsArmed = b.dataset.awsDel; renderAws(); return; }
     S.aws = S.aws.filter(e=>e.id!==b.dataset.awsDel); awsArmed = null; saveAws(); toast("Score deleted."); return;
   }
-  if (b.dataset.jobApply){
-    const j = openJobs().find(x=>x.id===b.dataset.jobApply); if (!j) return;
-    const month = t.slice(0,7);
-    const entry = { id:"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), date:t, created:Date.now(), company:j.company, role:j.title,
-      tier:"Dream", resume: /machine learning|\bml\b|\bai\b|research|scientist|data/i.test(j.title) ? "AIML" : "SDE", link:j.url, status:"Applied", note:j.location };
-    S.apps[month] = [...(S.apps[month]||[]), entry]; saveApps(month);
-    S.jobstate = {...S.jobstate, [j.id]:"applied"}; saveJobState();
-    const n = appsOn(t); toast(n>=5 ? "Logged. 5 today: applications done." : `Logged. ${n} of 5 today.`); return;
-  }
-  if (b.dataset.jobSkip){ S.jobstate = {...S.jobstate, [b.dataset.jobSkip]:"dismissed"}; saveJobState(); return; }
-  if (b.hasAttribute("data-loadmail")){ loadJobsFile(true); return; }
-  if (b.hasAttribute("data-jobs-all")){ showAllJobs = !showAllJobs; renderApps(); return; }
   if (b.dataset.toggle){ const d = clone(dayOf(t)); d.done = d.done||{}; d.done[b.dataset.toggle] = !d.done[b.dataset.toggle]; saveDay(t,d); if (d.done[b.dataset.toggle]) toast("Ticked. Keep the chain going."); return; }
   if (b.dataset.dsa){ const d = clone(dayOf(t)); d.dsa = Math.max(0,(d.dsa||0)+Number(b.dataset.dsa)); saveDay(t,d); return; }
   if (b.hasAttribute("data-dsa-tick")){ const d = clone(dayOf(t)); d.dsa = (d.dsa||0)+1; saveDay(t,d); return; }
-  if (b.dataset.goto){ tab = b.dataset.goto; try{localStorage.setItem("comeback-tab",tab);}catch(e){} renderTabs(); $("#tabpanel").scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(()=>{ const f=$("#f-co"); f&&f.focus(); },300); return; }
   if (b.dataset.tab){ tab = b.dataset.tab; try{localStorage.setItem("comeback-tab",tab);}catch(e){} renderTabs(); return; }
-  if (b.dataset.del){
-    if (armedDelete !== b.dataset.del){ armedDelete = b.dataset.del; renderApps(); return; }
-    for (const m in S.apps){ const i = S.apps[m].findIndex(a=>a.id===b.dataset.del); if (i>=0){ S.apps[m] = S.apps[m].filter(a=>a.id!==b.dataset.del); armedDelete=null; saveApps(m); toast("Application deleted."); break; } }
-    return;
-  }
   if (b.id==="savenote"){ const d = clone(dayOf(t)); d.note = $("#note").value.trim(); saveDay(t,d); toast("Note saved."); return; }
   if (b.id==="f-pause"){ if (F.pausedLeft!=null){ F.endsAt = Date.now()+F.pausedLeft; F.pausedLeft=null; } else { F.pausedLeft = Math.max(0,F.endsAt-Date.now()); } try{localStorage.setItem(FKEY,JSON.stringify(F));}catch(e){} return; }
   if (b.id==="f-quit"){ stopFocus(true); toast("Time logged. Start again when you're ready."); return; }
   if (b.id==="f-close"){ $("#focus").hidden = true; return; }
   if (b.id==="f-dsa"){ const d = clone(dayOf(t)); d.dsa=(d.dsa||0)+1; saveDay(t,d); $("#focus").hidden=true; toast("+1 problem."); return; }
-  if (b.id==="f-apps"){ $("#focus").hidden=true; tab="apps"; renderTabs(); $("#tabpanel").scrollIntoView({behavior:"smooth"}); return; }
   if (b.id==="f-mark"){ const d = clone(dayOf(t)); d.done=d.done||{}; d.done[b.dataset.key]=true; saveDay(t,d); $("#focus").hidden=true; toast("Done. Next block."); return; }
 });
 document.addEventListener("change", e => {
   const el = e.target;
   if (el.id==="importfile"){ const f = el.files && el.files[0]; el.value = ""; if (f) importBackup(f); return; }
   if (el.dataset.task){ if (el.checked) S.tasks[el.dataset.task] = todayKey(); else delete S.tasks[el.dataset.task]; saveTasks(); if (el.checked) toast("Roadmap task done."); return; }
-  if (el.dataset.status){ for (const m in S.apps){ const a = (S.apps[m]||[]).find(a=>a.id===el.dataset.status); if (a){ S.apps[m] = S.apps[m].map(x=>x.id===a.id?{...x,status:el.value}:x); saveApps(m); toast("Status updated."); break; } } }
 });
 document.addEventListener("submit", e => {
   if (e.target.id === "awsform"){ e.preventDefault();
@@ -1100,30 +955,14 @@ document.addEventListener("submit", e => {
   if (e.target.id === "promiseform"){ e.preventDefault();
     const v = $("#promise-in").value.trim(); if (!v) return; const t = todayKey(); const d = clone(dayOf(t));
     d.commit = v; delete d.commitDone; $("#promise-in").blur(); saveDay(t,d); toast("Promised. Now start."); return; }
-  if (e.target.id !== "appform") return; e.preventDefault();
-  const date = $("#f-date").value || todayKey(); const month = date.slice(0,7);
-  const entry = { id: "a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), date, created: Date.now(),
-    company: $("#f-co").value.trim(), role: $("#f-role").value.trim(), tier: $("#f-tier").value, resume: $("#f-res").value,
-    link: $("#f-link").value.trim(), status: "Applied" };
-  if (!entry.company || !entry.role) return;
-  S.apps[month] = [...(S.apps[month]||[]), entry]; saveApps(month);
-  const n = appsOn(todayKey()); toast(n>=5 ? "5 today. Applications done." : `${n} of 5 today. ${5-n} to go.`);
-  setTimeout(()=>{ const f=$("#f-co"); f&&f.focus(); },50);
 });
-
-/* Pipeline board drag and drop (the arrow buttons do the same on phones). */
-document.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest("[data-card]"); if (c){ e.dataTransfer.setData("text/plain", c.dataset.card); e.dataTransfer.effectAllowed = "move"; } });
-document.addEventListener("dragover", e => { const col = e.target.closest && e.target.closest("[data-col]"); if (col){ e.preventDefault(); col.classList.add("over"); } });
-document.addEventListener("dragleave", e => { const col = e.target.closest && e.target.closest("[data-col]"); if (col && !col.contains(e.relatedTarget)) col.classList.remove("over"); });
-document.addEventListener("drop", e => { const col = e.target.closest && e.target.closest("[data-col]"); if (!col) return; e.preventDefault(); col.classList.remove("over");
-  const id = e.dataTransfer.getData("text/plain"); if (id) setStatus(id, col.dataset.col); });
 
 /* Re-render each minute so the NOW card follows the clock, and at midnight. */
 setInterval(()=>{ if (!(document.activeElement && ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName))) render(); }, 60000);
 
 /* ---------- backup and restore ---------- */
 function exportBackup(){
-  const data = { exported: new Date().toISOString(), days:S.days, tasks:S.tasks, apps:S.apps, aws:S.aws, jobstate:S.jobstate, revs:S.revs };
+  const data = { exported: new Date().toISOString(), days:S.days, tasks:S.tasks, aws:S.aws, revs:S.revs };
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type:"application/json"}));
   const a = document.createElement("a"); a.href = url; a.download = "study-scheduler-backup-" + todayKey() + ".json";
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 2000);
@@ -1132,11 +971,11 @@ function exportBackup(){
 async function importBackup(file){
   let j; try { j = JSON.parse(await file.text()); } catch(e){ toast("That file isn't a Study Scheduler backup."); return; }
   if (!j || typeof j.days !== "object"){ toast("That file isn't a Study Scheduler backup."); return; }
-  S.days = j.days||{}; S.tasks = j.tasks||{}; S.apps = j.apps||{}; S.aws = j.aws||[]; S.jobstate = j.jobstate||{}; S.revs = j.revs||[];
+  S.days = j.days||{}; S.tasks = j.tasks||{}; S.aws = j.aws||[]; S.revs = j.revs||[];
   if (live){
     const writes = [ ...Object.entries(S.days).map(([k,v]) => db.doc("days/"+k).set(v)),
-      db.doc("meta/tasks").set({done:S.tasks}), ...Object.entries(S.apps).map(([m,v]) => db.doc("apps/"+m).set({entries:v})),
-      db.doc("aws/exams").set({entries:S.aws}), db.doc("meta/jobstate").set({done:S.jobstate}), db.doc("dsa/revisions").set({entries:S.revs}) ];
+      db.doc("meta/tasks").set({done:S.tasks}),
+      db.doc("aws/exams").set({entries:S.aws}), db.doc("dsa/revisions").set({entries:S.revs}) ];
     try { await Promise.all(writes); } catch(e){ toast("Restore partly failed. Try again."); return; }
   } else saveLocal();
   render(); toast("Backup restored.");
@@ -1154,7 +993,7 @@ function makeDb(fs, uid){
 }
 const configured = firebaseConfig && firebaseConfig.apiKey && !/PASTE/.test(firebaseConfig.apiKey);
 let auth = null, unsubs = [];
-loadLocal(); render(); loadJobsFile(false);
+loadLocal(); render();
 if (F) showFocus();
 if (!configured){
   loaded = true;
@@ -1171,15 +1010,13 @@ if (!configured){
     }
     $("#gate").hidden = true; $("#signout").hidden = false;
     db = makeDb(fs, user.uid); live = true; loaded = false;
-    S.days = {}; S.tasks = {}; S.apps = {}; S.aws = []; S.jobstate = {}; S.revs = []; render();
-    const arrived = new Set(); const mark = name => { arrived.add(name); if (arrived.size >= 3) loaded = true; };
+    S.days = {}; S.tasks = {}; S.aws = []; S.revs = []; render();
+    const arrived = new Set(); const mark = name => { arrived.add(name); if (arrived.size >= 2) loaded = true; };
     const fail = () => { $("#sync").textContent = "Lost connection to saved progress. Reload the page to reconnect."; };
     unsubs.push(db.collection("days").onSnapshot(snap => { const o={}; snap.docs.forEach(d=>o[d.id]=d.data()); S.days=o; mark("days"); render(); $("#sync").textContent = "Signed in as " + user.email + ". Progress saved to your account."; }, fail));
     unsubs.push(db.doc("meta/tasks").onSnapshot(snap => { S.tasks = snap.exists ? clone((snap.data()||{}).done) : {}; mark("tasks"); render(); }, fail));
-    unsubs.push(db.collection("apps").onSnapshot(snap => { const o={}; snap.docs.forEach(d=>o[d.id]=clone((d.data()||{}).entries||[])); S.apps=o; mark("apps"); render(); }, fail));
     unsubs.push(db.doc("aws/exams").onSnapshot(snap => { S.aws = snap.exists ? clone((snap.data()||{}).entries||[]) : []; render(); }, () => {}));
     unsubs.push(db.doc("dsa/revisions").onSnapshot(snap => { S.revs = snap.exists ? clone((snap.data()||{}).entries||[]) : []; render(); }, () => {}));
-    unsubs.push(db.doc("meta/jobstate").onSnapshot(snap => { S.jobstate = snap.exists ? clone((snap.data()||{}).done) : {}; render(); }, () => {}));
   });
 }
 </script>

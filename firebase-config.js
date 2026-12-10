@@ -1,12 +1,13 @@
-// Firebase web config for project study-scheduler-b7cb1.
-// These values are not secret: access is protected by Firestore security rules and Google sign-in.
+// Firebase web config. Paste the values from your own Firebase project
+// (Project settings > Your apps > Web app). Until then the app saves data in this browser only.
 export const firebaseConfig = {
-  apiKey: "AIzaSyD1Diz-5b8syy4LVnkKDPac9hSV7_WlzGk",
-  authDomain: "study-scheduler-b7cb1.firebaseapp.com",
-  projectId: "study-scheduler-b7cb1",
-  storageBucket: "study-scheduler-b7cb1.firebasestorage.app",
-  messagingSenderId: "624560980033",
-  appId: "1:624560980033:web:9981d7ce56a78a414486c0",
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE_PROJECT_ID.firebasestorage.app",
+  messagingSenderId: "PASTE_SENDER_ID",
+  appId: "PASTE_APP_ID",
 };
-// Only this Google account can use the site.
-export const ALLOWED_EMAIL = "padmanaban140207@gmail.com";
+// Optional: restrict sign-in to one Google account. Leave empty to allow any signed-in user
+// (each user's data is still kept separate under their own uid).
+export const ALLOWED_EMAIL = "";
